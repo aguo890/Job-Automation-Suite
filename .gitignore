@@ -28,3 +28,7 @@ job-scraping-app/data/*.json
 job-scraping-app/report/
 job-scraping-app/logs/
 job-scraping-app/scratch/
+
+# --- Apply memory (moved to ~/Github/apply-private/apply — repo is public) ---
+docs/apply/*
+!docs/apply/README.md
