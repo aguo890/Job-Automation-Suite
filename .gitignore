@@ -42,5 +42,8 @@ docs/apply/*
 dashboard_table.yml
 final_report.md
 
-# --- CI data mirror (created ephemerally by the workflow; local copies stay untracked) ---
-data/
+# --- CI data mirror (created ephemerally by the workflow; local bulk copies stay
+# untracked, but the two persisted state files MUST be addable by git-auto-commit) ---
+data/*
+!data/jobs_agg_slim.json.gz
+!data/applied_jobs.json
