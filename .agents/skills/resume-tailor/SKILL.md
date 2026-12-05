@@ -90,3 +90,12 @@ uv run --python 3.12 --no-project \
 
 ## 5. Companion Authentic Cover Letter Rules
 Whenever the ATS offers an optional or required Cover Letter / Why-Company field, follow `.agents/skills/cover-letter-writer/SKILL.md` (single authority): research the team first, pick ONE scene from `~/Github/apply-private/apply/STORY_BANK.md`, never summarize the resume, ban AI-essay aphorisms (`"not X, it is Y"`, `"What drives me is..."`, `"That same instinct..."`, `"would be thrilled to"`), 3 short plain-spoken paragraphs in Aaron's voice, and verify zero em-dashes (`—`)!
+
+## 6. Off-Session Delta Drafting (2026-12-05)
+
+When `ai_tailor.py`'s API path is unavailable (e.g. dead `DEEPSEEK_API_KEY`, observed 401 since 2026-11-28) or expensive, delegate YAML drafting to a reasoning-model subagent instead of hand-authoring in the main session:
+1. Main session passes the subagent: the JD text, the chosen angle (per section 3), the honest-gaps list (never claim, named in the cover letter instead), and pointers to these contract docs (`Master_CV.yaml`, `MASTER_CV_CONTRACT.md`, `CONTEXT.md`, this skill, plus one structurally-correct `generated_cvs/<job_id>.yaml` as the format model).
+2. The subagent writes `generated_cvs/<job_id>.yaml` (REFRAME + SELECT, Master-only claims, all copy rules in sections 3.4-3.5) but never commits, never touches `Master_CV.yaml` or other `generated_cvs/` files.
+3. The subagent does NOT verify. The main session ALWAYS runs the section 4 `tailor_and_verify.py` gate before the YAML touches a browser upload.
+4. Note: Aaron approved contributor-logged models for CV drafting on 2026-12-05 (Master CV is employment-facing personal data, not credentials). Provenance: first dry-run was `generated_cvs/gh_redwoodmaterials_6238341004.yaml` (Redwood Materials, Software Validation Engineer), which passed `validate_integrity` + zero em-dashes + `page_count == 1` on the first verify run.
+5. If the verify loop cannot reach 1 page, tighten bullets (never invent or inflate claims).

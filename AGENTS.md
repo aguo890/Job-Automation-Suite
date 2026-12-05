@@ -23,6 +23,10 @@ Pin both; toggle by task class (confirmed live in the model list 2026-12-05):
   contributor pool hits peak-hour congestion.
 - Subagent fleets inherit this rule: code-implementation subagents default to Muse
   Spark 1.3 unless the task is privacy-sensitive, then DeepSeek V4.1 Flash.
+- **Known limitation (2026-12-05):** scheduled automations (`tools.automation.create`)
+  spawn subagents by agent name only — model pins are rejected (`to.subagent` accepts
+  agent names, not model IDs). Browser/mailbox automations therefore run on the
+  session default model; the privacy rule applies at manual spawn time instead.
 
 ---
 
