@@ -22,7 +22,7 @@ Then I found **RenderCV**, which was amazing for the rendering part. But after a
 
 That idea turned into an unhealthy obsession to make the process perfect. Honestly, I probably spent longer building this suite than I actually used it to apply to jobs. But let's be real: applying to jobs is boring, but making something minutely more efficient is way funner.
 
-To make this as intuitive as possible, I built a dedicated **Streamlit dashboard**—because while I have deep respect for the terminal-only roots of the foundational tools, I find staring at a flickering CLI for hours on end to be... let's just say, "unnecessarily character-building" (and slightly ugly). This suite has saved me countless hours of my life (and costed hundreds of more hours, but i view that as "learning") and played a direct role in helping me land data and engineering internships at great companies. I open-sourced it in the hopes that it saves you just as much time.
+To make this as intuitive as possible, I built a dedicated **web dashboard** (plain HTML/CSS/JS over a small FastAPI API; the original Streamlit UI is kept as a legacy fallback)—because while I have deep respect for the terminal-only roots of the foundational tools, I find staring at a flickering CLI for hours on end to be... let's just say, "unnecessarily character-building" (and slightly ugly). This suite has saved me countless hours of my life (and costed hundreds of more hours, but i view that as "learning") and played a direct role in helping me land data and engineering internships at great companies. I open-sourced it in the hopes that it saves you just as much time.
 
 ---
 
@@ -59,7 +59,7 @@ cd Job-Automation-Suite
 make docker-up
 ```
 
-*Access the Streamlit dashboard at: http://localhost:8501*
+*Access the dashboard at: http://localhost:8501*
 
 ### Option B: Run Locally
 
@@ -88,7 +88,7 @@ make run
 > 
 > **👉 Read the [New User Configuration Guide](CONFIGURATION_GUIDE.md) for a complete 5-minute setup tutorial.**
 
-The suite is designed to be fully customizable to your career goals. Most configuration (like target companies and blacklisted job titles) can be managed via the **`⚙️ Configuration`** tab in the Streamlit Dashboard.
+The suite is designed to be fully customizable to your career goals. Most configuration (like target companies and blacklisted job titles) can be managed via the **`⚙️ Configuration`** page in the dashboard.
 
 ### Key Toggles (Environment Variables)
 
@@ -106,7 +106,7 @@ The `.env` file houses your core architectural flags:
 To use the automated AI resume tailoring and job matching features, you **must** configure either an `OPENAI_API_KEY` or `DEEPSEEK_API_KEY` in your `.env` file. Without this key, the AI buttons in the CV Editor will be disabled or fail to generate content.
 
 ### ⚡ Fast Configuration (Advanced Users)
-While the Streamlit Dashboard provides a nice UI for configuration, if you want to set up massive lists of target companies or skills quickly (e.g. formatting a bulk list using AI), you can bypass the UI and directly edit the RAW YAML files located in `job-scraping-app/config/`. The core files are `companies.yaml` and `filtering.yaml`.
+While the dashboard provides a nice UI for configuration, if you want to set up massive lists of target companies or skills quickly (e.g. formatting a bulk list using AI), you can bypass the UI and directly edit the RAW YAML files located in `job-scraping-app/config/`. The core files are `companies.yaml` and `filtering.yaml`.
 
 ---
 
@@ -123,7 +123,8 @@ While the suite is easy to use, it is backed by production-grade infrastructure:
 
 ## 📂 Project Structure
 
-  - **`job-scraping-app/`**: The intelligence core. Contains the scraping engine, ranking algorithm, and the Streamlit dashboard (Submodule).
+  - **`web/`**: The frontend — vanilla HTML/CSS/JS pages + a FastAPI JSON API (`make run`, http://localhost:8501). Design tokens live in one file (`web/static/css/tokens.css`); see `web/README.md`.
+  - **`job-scraping-app/`**: The intelligence core. Contains the scraping engine, ranking algorithm, and the legacy Streamlit dashboard (`make run-streamlit`) (Submodule).
   - **`rendercv/`**: The modern LaTeX/PDF rendering engine for tailored resumes.
   - **`cv_bridge.py`**: The orchestrator linking the job data directly to the CV generator.
   - **`.github/workflows/`**: The SRE automation engine handling daily scrapes and Docker CI.

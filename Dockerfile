@@ -36,6 +36,8 @@ RUN pip install --no-cache-dir -r job-scraping-app/requirements.txt
 COPY rendercv/ ./rendercv/
 COPY job-scraping-app/ ./job-scraping-app/
 COPY scripts/ ./scripts/
+COPY core/ ./core/
+COPY web/ ./web/
 COPY cv_bridge.py ai_tailor.py ./
 
 # -----------------------------------------------------------------------------
@@ -50,5 +52,6 @@ RUN pip install -e ./job-scraping-app
 # -----------------------------------------------------------------------------
 EXPOSE 8501
 
-# Run the dashboard
-CMD ["streamlit", "run", "job-scraping-app/dashboard.py", "--server.port=8501", "--server.address=0.0.0.0"]
+# Run the web frontend + API (web/). The legacy Streamlit UI can still be started with:
+#   streamlit run job-scraping-app/dashboard.py --server.port=8503 --server.address=0.0.0.0
+CMD ["python", "-m", "uvicorn", "web.server.main:app", "--host", "0.0.0.0", "--port", "8501"]

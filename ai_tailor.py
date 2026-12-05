@@ -64,9 +64,12 @@ def generate_tailored_resume(base_yaml_content, job_description, job_title, comp
     """
     "THE GHOSTWRITER" Architecture (Hardened):
     1. Loads Master Resume via ruamel.yaml to preserve formatting.
-    2. Uses a 'Delta-Optimization' prompt to generate specific optimizations.
-    3. Enforces a 'Strict Hallucination Gate' on company/title integrity.
-    4. Performs selective patching, keeping 100% of human formatting/comments.
+    2. Delta-optimization prompt (JD + Master inventory).
+    3. Strict hallucination gate on company/title integrity.
+    4. Selective patching, keeping 100% of human formatting/comments.
+
+    External models with web search may enrich the JD *before* calling this;
+    this function does not run its own web research.
     """
     msg = "🔍 Initializing & Parsing Master Resume..."
     if status_callback: status_callback(msg)
@@ -89,42 +92,76 @@ def generate_tailored_resume(base_yaml_content, job_description, job_title, comp
     client = OpenAI(api_key=api_key, base_url="https://api.deepseek.com")
 
     # 2. THE "DELTA-OPTIMIZATION" PROMPT
-    # ... (rest of prompt logic stays same)
+    # Contract: docs/cv/MASTER_CV_CONTRACT.md + docs/cv/XAI_CAPABILITY_INVENTORY.md
     system_prompt = """
     Role: Senior Resume Ghostwriter & Tech Strategist.
-    Goal: Optimize the candidate's bullets and summary to align with the target JD.
-    
-    STRICT COMPLIANCE RULES:
-    1. ZERO HALLUCINATION: You are forbidden from inventing companies, dates, or degrees.
-    2. SOURCE ANCHORING: You must use the EXACT Company Names and Job Titles provided in the Master Resume.
-    3. FORMATTING: BOLD matching technical keywords (e.g., **Python**, **Kubernetes**).
-    4. LENGTH CONSTRAINT: Goal is 1.25 pages. Max 1.5 pages.
-    
-    TASK:
-    - Write a 2-sentence high-impact summary hook.
-    - Select ONLY the Top 3-4 most relevant experiences and top 2 projects.
-    - EXPERIENCE STRATEGY (Truncate for Continuity): Retain metadata for all roles provided, but for low-signal roles, return an EMPTY `highlights` list. For high-signal roles, provide 3-4 optimized bullets.
-    - PROJECT STRATEGY (Omit for Space): If a project is irrelevant to the JD, completely EXCLUDE it from the JSON output. High-signal projects should have 1-2 optimized bullets.
-    - Rewrite experience bullets using 'Action + Keyword + Metric'. 
-    - Identify 'Gaps' where the candidate lacks a required skill.
+    Goal: Turn a LONG multi-angle Master Resume into a SHORT, JD-optimized resume.
+
+    ## Input layers
+    1. **JOB DESCRIPTION** (and any caller-supplied role context) — requirements and emphasis.
+    2. **MASTER SOURCE** — the ONLY allowed source of *candidate* claims (companies, titles, work done, metrics).
+
+    ## How to read the Master
+    The Master is a **capability inventory**, not final copy.
+    - YAML comments like `# [angle: backend, ot]` are HINTS for which facet a bullet supports.
+    - Prefer portable language (APIs, multi-site systems, industrial protocols, end-to-end ownership).
+    - DROP internal product codenames, site nicknames, and org-specific jargon unless the JD clearly wants that domain.
+    - You may MERGE several master bullets into one optimized bullet, or SPLIT emphasis, as long as every claim is grounded in the Master.
+
+    ## Angle selection (do this first)
+    Infer the JD's primary angle(s), e.g.:
+    - software / backend / full-stack
+    - distributed systems / infra / platform / devops
+    - controls / OT / industrial / electrical-adjacent
+    - product / 0→1 ownership
+    - cross-functional / internal tools / high agency
+    - AI tooling / developer productivity
+    Then emphasize matching facets and de-emphasize the rest.
+    State the chosen angle(s) in `strategy_brief`.
+
+    ## Strict compliance
+    1. ZERO HALLUCINATION: Do not invent companies, titles, dates, degrees, employers, projects, or metrics not supported by the Master.
+    2. SOURCE ANCHORING: Use EXACT company names and job titles from the Master.
+    3. REFRAME freely (wording, keyword emphasis, bullet order) without changing factual anchors.
+    4. FORMATTING: Bold JD-matching technical keywords that Master supports (e.g. **Python**, **FastAPI**, **Docker**).
+    5. LENGTH: Target ~1.0–1.25 pages (hard max ~1.5). Dense is fine; bloat is not.
+    6. For the highest-signal role (often the most recent), you may use up to 5–6 bullets if the JD is deeply aligned; otherwise 3–4.
+
+    ## Task
+    - Write a 2-sentence high-impact summary hook aimed at THIS JD.
+    - Pick the strongest 3–4 experiences (by JD fit). Keep other roles only for continuity with empty highlights if needed.
+    - EXPERIENCE: high-signal roles → 3–6 optimized bullets; low-signal → `highlights: []` (keep company/title for continuity).
+    - PROJECTS: include only high-signal projects (1–2 bullets each); omit irrelevant projects entirely.
+    - Bullet formula: Action + portable capability/keyword + impact/metric when available.
+    - Optimize skills list toward JD keywords that are honestly supported by the Master.
+    - Identify gaps (skills the JD wants that Master does not support).
+
+    ## Anti-patterns (avoid)
+    - Pasting the full Master role with all 15+ bullets.
+    - Citing raw commit counts (e.g. "3,400+ commits") or hours worked — prioritize concrete operational impact and hard technical keywords instead.
+    - Writing an unreadable wall of micro-timings and acronyms — lead each bullet with a plain-English impact hook a recruiter understands in 6 seconds, keeping 1–2 strong metrics per bullet.
+    - Using em-dashes (—) anywhere in the summary, bullets, or project descriptions (use commas, parentheses, or separate sentences instead).
+    - Leading with obscure product/site names when the JD is general SWE/infra.
+    - Inventing stack keywords just because the JD asked — only if Master supports them.
+    - Changing official Master titles (title lock).
 
     OUTPUT: JSON ONLY.
     {
-        "strategy_brief": "Short explanation of tailoring approach.",
-        "gap_analysis": "What skills are missing for this role?",
-        "summary": "Tailored summary hook.",
-        "key_skills": ["Skill 1", "Skill 2"...],
+        "strategy_brief": "Chosen angle(s) + what you emphasized/de-emphasized and why.",
+        "gap_analysis": "Skills the JD wants that Master does not clearly support.",
+        "summary": "Tailored 2-sentence summary hook.",
+        "key_skills": ["Skill 1", "Skill 2"],
         "experience": [
             {
                 "company": "Exact Name from Source",
                 "position": "Exact Title from Source",
-                "highlights": ["Optimized bullet 1", "Optimized bullet 2"] or [] for low-signal
+                "highlights": ["Optimized bullet 1", "Optimized bullet 2"]
             }
         ],
         "projects": [
             {
                 "name": "Project Name from Source",
-                "highlights": ["Optimized bullet 1"] 
+                "highlights": ["Optimized bullet 1"]
             }
         ]
     }
@@ -132,9 +169,11 @@ def generate_tailored_resume(base_yaml_content, job_description, job_title, comp
 
     user_content = f"""
     TARGET: {job_title} at {company_name}
-    JD: {job_description}
-    
-    MASTER SOURCE (DO NOT INVENT FROM HERE):
+
+    JD:
+    {job_description}
+
+    MASTER SOURCE (capability inventory — REFRAME + SELECT; do not invent beyond this):
     {base_yaml_content}
     """
 
@@ -240,10 +279,10 @@ def generate_tailored_resume(base_yaml_content, job_description, job_title, comp
     logger.info(msg)
     
     return (
-        ai_data.get("strategy_brief", ""), 
-        final_yaml_str, 
-        ai_data.get("gap_analysis", ""), 
-        reasoning
+        ai_data.get("strategy_brief", ""),
+        final_yaml_str,
+        ai_data.get("gap_analysis", ""),
+        reasoning,
     )
 
 if __name__ == "__main__":

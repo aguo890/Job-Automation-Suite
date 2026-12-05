@@ -1,0 +1,66 @@
+/* CV Editor page styles. Shared components live in components.css; colors in tokens.css. */
+
+/* ---------- header context ---------- */
+.cv-ctx { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.cv-ctx h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-ctx .pill { font-family: var(--font-mono); font-size: var(--fs-xs); max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- row 2: view toggle (left) + document actions (right) ---------- */
+.cv-row2 { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; }
+.cv-actions { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto; }
+.cv-actions a.btn:hover { text-decoration: none; }
+
+/* ---------- workspace ---------- */
+.cv-work { position: relative; display: flex; flex-direction: column; gap: var(--sp-3); }
+.cv-editor {
+  position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0;
+  border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: var(--bg);
+}
+.cv-editor .cm-editor { flex: 1 1 auto; min-height: 0; height: 100%; font-size: var(--fs-sm); background: var(--bg); }
+.cv-editor .cm-editor.cm-focused { outline: none; }
+.cv-editor .cm-scroller { overflow: auto; font-family: var(--font-mono); line-height: 1.5; }
+.cv-editor .cm-gutters { background: var(--bg-elevated); border-right: 1px solid var(--border); color: var(--fg-faint); }
+.cv-editor .cm-activeLineGutter { background: var(--bg-elevated-2); }
+.cv-editor .cm-activeLine { background: var(--brand-soft); }
+.cv-editor .cm-content { padding-bottom: 3rem; }              /* keep the last lines above the floating button */
+.cv-editor textarea.cv-fallback { flex: 1 1 auto; min-height: 0; height: 100%; resize: none; font-family: var(--font-mono); font-size: var(--fs-sm); border-radius: 0; }
+.cv-fab { position: absolute; right: var(--sp-3); bottom: var(--sp-3); z-index: 5; box-shadow: var(--shadow-2); }
+
+.cv-preview { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: var(--sp-2); }
+.cv-preview iframe { flex: 1 1 auto; min-height: 0; width: 100%; border: 0; border-radius: var(--r-md); background: var(--bg-elevated); }
+
+/* Stacked: page scrolls; editor then preview expander at fixed viewport fractions */
+#page.cv-stacked .cv-work { flex: 0 0 auto; }
+#page.cv-stacked .cv-editor { height: 60vh; flex: 0 0 auto; }
+#page.cv-stacked .cv-preview iframe { height: 80vh; }
+#page.cv-stacked .cv-stack-preview > .body { padding-top: var(--sp-2); }
+
+/* compile overlay */
+.cv-busy {
+  position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; gap: var(--sp-3);
+  background: var(--bg-overlay); border-radius: var(--r-lg); font-weight: 600;
+}
+.cv-spin { width: 18px; height: 18px; flex: 0 0 auto; border: 2px solid var(--border-strong); border-top-color: var(--brand); border-radius: 50%; animation: cv-spin 0.8s linear infinite; }
+@keyframes cv-spin { to { transform: rotate(360deg); } }
+
+.cv-render-error { white-space: pre-wrap; font-family: var(--font-mono); font-size: var(--fs-sm); max-height: 30vh; overflow: auto; }
+
+/* ---------- sidebar bits ---------- */
+.cv-sb-2 > * { flex: 1 1 0; min-width: 0; }
+
+/* ---------- AI status / strategy ---------- */
+.cv-ai-status ul { margin: var(--sp-2) 0 0; padding-left: 1.2rem; font-size: var(--fs-sm); color: var(--fg-muted); }
+.cv-ai-status li { margin: 0.15rem 0; }
+.cv-strategy > .body { max-height: 30vh; overflow: auto; display: flex; flex-direction: column; gap: var(--sp-2); }
+.cv-strategy hr { border: 0; border-top: 1px solid var(--border); margin: var(--sp-1) 0; width: 100%; }
+.cv-reasoning { white-space: pre-wrap; }
+
+/* ---------- dialogs ---------- */
+.cv-prompt { white-space: pre-wrap; font-family: var(--font-mono); font-size: var(--fs-sm); background: var(--bg-elevated); padding: var(--sp-4); border-radius: var(--r-md); margin: var(--sp-3) 0 0; }
+dialog.modal.cv-fs { max-height: 96vh; }
+dialog.modal.cv-fs .body { padding: var(--sp-2); max-height: none; overflow: hidden; }
+dialog.modal.cv-fs iframe { display: block; width: 100%; height: 85vh; border: 0; border-radius: var(--r-md); background: var(--bg-elevated); }
+
+/* ---------- landing / master-missing ---------- */
+.cv-land { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+.cv-land .card { display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-3); }

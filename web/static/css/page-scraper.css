@@ -1,0 +1,36 @@
+/* Scraper page. Shared components live in components.css; colors in tokens.css. */
+
+.scrape-section { display: flex; flex-direction: column; gap: var(--sp-2); }
+.scrape-section > h3 { padding-top: var(--sp-2); }
+
+/* ---------- live run status card ---------- */
+.scrape-status { display: flex; flex-direction: column; gap: var(--sp-3); }
+/* State icon (loader.spin | check-circle.ok | x-circle.bad) is swapped by setStatus(); .spin comes from components.css. */
+.status-head { display: flex; align-items: center; gap: var(--sp-2); font-weight: 600; }
+.status-head svg.ico-loader { color: var(--brand); }
+.status-notes:empty { display: none; }
+.status-notes { display: flex; align-items: center; gap: var(--sp-2); }
+
+pre.log {
+  margin: 0; padding: var(--sp-3) var(--sp-4);
+  max-height: 300px; overflow: auto;
+  font: var(--fs-sm)/1.5 var(--font-mono); color: var(--fg-muted);
+  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--r-md);
+  white-space: pre-wrap; word-break: break-word;
+}
+
+.result-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); padding-top: var(--sp-2); }
+.result-metrics .metric .value { font-size: var(--fs-2xl); }
+
+/* ---------- history table (reuses table.jobs chrome) ---------- */
+.table-wrap.history { max-height: 400px; }
+table.jobs.history .run-date { width: 200px; }
+table.jobs.history .num { width: 140px; text-align: right; font-variant-numeric: tabular-nums; }
+table.jobs.history .run-status { width: auto; }
+table.jobs.history td.run-status.ok { color: var(--success); }
+table.jobs.history td.run-status.bad { color: var(--danger); }
+
+/* ---------- discovery preview ---------- */
+table.jobs.preview .mobi { width: 44px; text-align: center; padding: 0; }
+table.jobs.preview .score-n { width: 70px; text-align: right; font-variant-numeric: tabular-nums; }
+table.jobs.preview .skills { width: 320px; }

@@ -2,10 +2,10 @@ name: Daily Job Scrape
 
 on:
   schedule:
-    # PEAK: Every 30 mins from 13:00 to 17:00 UTC (Approx 8 AM - 12 PM EST)
-    - cron: '*/30 13-17 * * *'
-    # OFF-PEAK: Every 3 hours for the rest of the day
-    - cron: '0 0,3,6,9,18,21 * * *'
+    # Full-board scrape 2x daily (251 boards incl. Workday; gentle on ATS rate
+    # limits vs the old every-30-min hard-coded subset). Local runs stay on-demand.
+    # 06:30 UTC (~00:30 EST) and 18:30 UTC (~12:30 EST).
+    - cron: '30 6,18 * * *'
   workflow_dispatch: # Allows manual trigger from the UI
 
 # SRE RULE: Prevent race conditions with concurrency groups
@@ -62,13 +62,10 @@ jobs:
           pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Scraper (Proactive)
+      - name: Run Scraper (Full Board Sweep)
         env:
           # System context for Anti-Bot Jitter
           GITHUB_ACTIONS: "true"
-          # Configuration overrides
-          STRICT_MODE: "true"
-          MAX_YOE: "2"
         run: |
           # SRE: Ensure we are running against a clean Source of Truth
           git reset --hard HEAD
@@ -79,8 +76,10 @@ jobs:
           # Lock Buster: Clear any stale locks from previous crashed runs
           rm -f job-scraping-app/data/scraper.lock
           
-          # Execute the core engine
-          python job-scraping-app/main.py --companies "Anduril, SpaceX, Tesla, Neuralink, X, Grok, Boring Company, OpenAI, Anthropic, Palantir, Scale AI"
+          # Full sweep: all companies.yaml boards (incl. Workday colo/OT vendors).
+          # No more stale hard-coded subset; config/filtering.yaml owns the knobs
+          # (MAX_YOE, STRICT_MODE, yoe_overbar_ceiling) — no env overrides here.
+          python job-scraping-app/main.py
 
       - name: Move data to root for commit
         run: |

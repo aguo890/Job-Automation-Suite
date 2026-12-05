@@ -1,0 +1,162 @@
+/* App shell: two-column sidebar + main. Inspector is a fixed overlay, not a grid track. */
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  grid-template-rows: 100vh;
+  height: 100vh;
+}
+.app.nav-collapsed { --sidebar-w: var(--sidebar-w-collapsed); }
+
+/* ---------- sidebar ---------- */
+.sidebar {
+  background: var(--bg-sidebar);
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-4) var(--sp-3) var(--sp-3);
+  gap: var(--sp-2);
+  overflow: hidden;                      /* rule: the sidebar must never scroll */
+  border-right: 1px solid var(--border);
+  min-width: 0;
+}
+.brand {
+  display: flex; align-items: center; gap: var(--sp-2);
+  font-weight: 700; font-size: var(--fs-lg);
+  padding: 0 var(--sp-2) var(--sp-2);
+}
+.brand .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 12px var(--brand); }
+.brand-name { white-space: nowrap; }
+
+.nav-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.75rem; height: 1.75rem; margin-left: auto; padding: 0;
+  background: transparent; border: 0; border-radius: var(--r-md);
+  color: var(--fg-muted); cursor: pointer; flex: 0 0 auto;
+}
+.nav-toggle:hover { background: var(--bg-elevated-2); color: var(--fg); }
+.nav-toggle svg.ico { width: 1.1rem; height: 1.1rem; }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav a {
+  display: flex; align-items: center; gap: var(--sp-2);
+  padding: 0.4rem var(--sp-3);
+  border-radius: var(--r-md);
+  color: var(--fg);
+  text-decoration: none;
+  font-size: var(--fs-md);
+  overflow: hidden;
+  transition: background var(--ease);
+}
+.nav a:hover { background: var(--bg-elevated-2); text-decoration: none; }
+.nav a.active { background: var(--bg-elevated-2); font-weight: 600; }
+.nav a svg.ico { width: 1.1rem; height: 1.1rem; }
+.nav-label { white-space: nowrap; }
+
+.sidebar hr { border: 0; border-top: 1px solid var(--border); margin: var(--sp-2) 0; width: 100%; }
+
+/* Per-page sidebar slot (status/settings only — actions live in the page header) */
+.sidebar-slot { display: flex; flex-direction: column; gap: var(--sp-2); min-height: 0; }
+.sidebar-foot { margin-top: auto; }
+
+.app.nav-collapsed .brand-name,
+.app.nav-collapsed .nav-label,
+.app.nav-collapsed .sidebar-slot,
+.app.nav-collapsed .sidebar-foot,
+.app.nav-collapsed .sidebar hr { display: none; }
+.app.nav-collapsed .sidebar { padding-left: var(--sp-1); padding-right: var(--sp-1); }
+.app.nav-collapsed .brand {
+  flex-direction: column;
+  padding-left: 0;
+  padding-right: 0;
+  gap: var(--sp-1);
+}
+.app.nav-collapsed .nav-toggle { margin-left: 0; }
+.app.nav-collapsed .nav a { justify-content: center; padding-left: 0; padding-right: 0; }
+
+/* ---------- main column ---------- */
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+.page-header {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-6) 0;
+  min-height: var(--header-h);
+}
+.page-header .left, .page-header .right { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.page-header .right { flex-wrap: nowrap; }
+
+#page {
+  display: flex; flex-direction: column; gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-6) var(--sp-4);
+  min-width: 0;
+  min-height: 0;                          /* lets the table flex-grow and scroll internally */
+  overflow: hidden;
+}
+#page.scroll { overflow: auto; }         /* pages that are long-form (config, import) opt into scrolling */
+
+/* A flexible region that takes remaining height and scrolls inside itself */
+.fill { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+
+/* ---------- inspector (fixed overlay; opening must not reflow .main) ---------- */
+.inspector {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: var(--inspector-w);
+  z-index: 80;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-sidebar);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-2);
+  min-width: 0;
+}
+.app:not(.inspector-open) .inspector {
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(100%);
+}
+.inspector-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  min-height: var(--header-h);
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+.inspector-title {
+  font-weight: 700;
+  font-size: var(--fs-md);
+  min-width: 0;
+  overflow: hidden;
+}
+.inspector-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--sp-3) var(--sp-4);
+}
+.inspector-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--control-h); height: var(--control-h); padding: 0;
+  background: transparent; border: 0; border-radius: var(--r-md);
+  color: var(--fg-muted); cursor: pointer; flex: 0 0 auto;
+}
+.inspector-close:hover { background: var(--bg-elevated-2); color: var(--fg); }
+.inspector-close svg.ico { width: 1.1rem; height: 1.1rem; }
+
+@media (max-width: 720px) {
+  .app { --sidebar-w: var(--sidebar-w-collapsed); }
+  .sidebar { padding-left: var(--sp-1); padding-right: var(--sp-1); }
+  .sidebar .brand-name, .sidebar .nav-label, .sidebar-slot, .sidebar-foot, .sidebar hr, .nav-toggle { display: none; }
+  .brand, .nav a { justify-content: center; padding-left: 0; padding-right: 0; }
+  .page-header, #page { padding-left: var(--sp-2); padding-right: var(--sp-2); }
+}

@@ -1,0 +1,111 @@
+/* =====================================================================
+   DESIGN TOKENS — the single place to change coloring, type, spacing.
+   Every other stylesheet references these variables; none use literals.
+   Values mirror the Streamlit dark theme (base=dark, primary #6200EA)
+   so the two UIs look like one product.
+   ===================================================================== */
+:root {
+  /* ---- brand ---- */
+  --brand:            #6200EA;      /* Streamlit primaryColor */
+  --brand-hover:      #7c2cff;
+  --brand-soft:       rgba(98, 0, 234, 0.18);
+  --brand-text:       #c9a7ff;      /* brand on dark backgrounds (selected tab text) */
+
+  /* ---- surfaces (dark) ---- */
+  --bg:               #0e1117;      /* app background          (Streamlit backgroundColor) */
+  --bg-sidebar:       #262730;      /* sidebar                 (Streamlit secondaryBackgroundColor) */
+  --bg-elevated:      #262730;      /* inputs, cards, table header */
+  --bg-elevated-2:    #31333f;      /* hover rows, active nav */
+  --bg-overlay:       rgba(14, 17, 23, 0.72);
+
+  /* ---- text ---- */
+  --fg:               #fafafa;
+  --fg-muted:         #a3a8b8;
+  --fg-faint:         #6b7280;
+  --fg-on-brand:      #ffffff;
+
+  /* ---- lines ---- */
+  --border:           rgba(250, 250, 250, 0.10);
+  --border-strong:    rgba(250, 250, 250, 0.20);
+  --focus-ring:       0 0 0 2px var(--bg), 0 0 0 4px var(--brand);
+
+  /* ---- semantic (match Streamlit alerts + Analytics COLORS) ---- */
+  --success:          #21c354;
+  --warning:          #ffa421;
+  --danger:           #ff2b2b;
+  --info:             #3d9df3;
+  --success-soft:     rgba(33, 195, 84, 0.16);
+  --warning-soft:     rgba(255, 164, 33, 0.16);
+  --danger-soft:      rgba(255, 43, 43, 0.16);
+  --info-soft:        rgba(61, 157, 243, 0.16);
+
+  /* ---- job status palette (Analytics COLORS dict) ---- */
+  --status-new:       #78909c;
+  --status-saved:     #7c4dff;
+  --status-applied:   #00bfa5;
+  --status-interview: #ffd600;
+  --status-offer:     #00e676;
+  --status-rejected:  #ff1744;
+  --status-hidden:    #455a64;
+
+  /* ---- score bar ---- */
+  --score-track:      rgba(250, 250, 250, 0.10);
+  --score-fill:       var(--brand);
+
+  /* ---- typography ---- */
+  --font-sans: "Source Sans 3", "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --fs-xs:   0.72rem;
+  --fs-sm:   0.82rem;
+  --fs-md:   0.95rem;
+  --fs-lg:   1.1rem;
+  --fs-xl:   1.5rem;
+  --fs-2xl:  2rem;
+  --lh:      1.45;
+
+  /* ---- spacing scale ---- */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+
+  /* ---- radii / shadow ---- */
+  --r-sm: 0.35rem;
+  --r-md: 0.5rem;
+  --r-lg: 0.75rem;
+  --r-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.35);
+  --shadow-2: 0 6px 18px rgba(0,0,0,0.35);
+
+  /* ---- layout ---- */
+  --sidebar-w: 244px;
+  --sidebar-w-collapsed: 3.5rem;
+  --inspector-w: 20rem;        /* overlay width; closed state is off-canvas, not 0 */
+  --header-h: 56px;
+  --control-h: 2.25rem;         /* buttons, inputs, segmented control */
+  --control-h-sm: 1.9rem;       /* compact controls: filter bar pills/inputs */
+  --row-h: 35px;                /* table row height (matches Streamlit) */
+
+  /* ---- motion ---- */
+  --ease: 0.18s ease-in-out;
+  --flip-ms: 220ms;
+  --ease-flip: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Light theme hook: flip surfaces/text only; brand + semantics stay. */
+:root[data-theme="light"] {
+  --bg:            #ffffff;
+  --bg-sidebar:    #f0f2f6;
+  --bg-elevated:   #f0f2f6;
+  --bg-elevated-2: #e4e7ee;
+  --bg-overlay:    rgba(255,255,255,0.72);
+  --fg:            #31333f;
+  --fg-muted:      #5b6172;
+  --fg-faint:      #8a90a2;
+  --border:        rgba(49, 51, 63, 0.12);
+  --border-strong: rgba(49, 51, 63, 0.24);
+  --brand-text:    var(--brand);
+  --score-track:   rgba(49, 51, 63, 0.10);
+}
