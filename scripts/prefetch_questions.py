@@ -122,7 +122,9 @@ _NON_US_COUNTRIES = (
     "canada",
     "mexico",
     "united kingdom",
-    " uk ",
+    # Bare "uk" is matched with padding in _mentions_non_us so "UK-based"
+    # (normalized to "uk based") still counts.
+    "uk",
     "ireland",
     "germany",
     "france",
@@ -140,17 +142,25 @@ _NON_US_COUNTRIES = (
     "switzerland",
 )
 _US_RE = re.compile(
-    r"(?<!\w)(?:united states|u\.?s\.?a?|usa|america)(?!\w)", re.I
+    r"(?<!\w)(?:united states|u\.s\.a?\.?|usa|america)(?!\w)", re.I
 )
+# Bare "US" only counts uppercase: lowercase "us" is almost always the pronoun
+# ("tell us", "join us"), which used to satisfy the U.S. question-text guard on
+# clearly non-U.S. postings. Dotted forms (U.S./U.S.A.) match _US_RE instead.
+_US_BARE_RE = re.compile(r"(?<![A-Za-z])US(?![A-Za-z])")
 
 
 def _mentions_non_us(text: str) -> bool:
-    padded = f" {_norm(text)} "
-    return any(country in padded for country in _NON_US_COUNTRIES)
+    # Normalize separators so hyphenated forms ("UK-based") read as mentions.
+    cleaned = re.sub(r"[^a-z0-9]+", " ", _norm(text or ""))
+    padded = f" {cleaned} "
+    return any(f" {country} " in padded for country in _NON_US_COUNTRIES)
 
 
 def _mentions_us(text: str) -> bool:
-    return bool(_US_RE.search(text or ""))
+    if not text:
+        return False
+    return bool(_US_RE.search(text)) or bool(_US_BARE_RE.search(text))
 
 
 def _job_location_is_us(location: str | None) -> bool | None:

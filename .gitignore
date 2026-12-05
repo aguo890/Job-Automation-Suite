@@ -41,3 +41,6 @@ docs/apply/*
 /*.png
 dashboard_table.yml
 final_report.md
+
+# --- CI data mirror (created ephemerally by the workflow; local copies stay untracked) ---
+data/
