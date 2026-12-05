@@ -44,7 +44,7 @@ The automation suite generates beautiful PDF resumes using the [RenderCV](https:
 
 Now it's time to tell the scraper what jobs you actually want. We've built an intuitive UI for this so you don't have to fiddle with terminal commands.
 
-1. Boot up the Streamlit Dashboard (if you haven't already):
+1. Boot up the dashboard (if you haven't already):
    ```bash
    make run
    ```
@@ -63,7 +63,7 @@ Now it's time to tell the scraper what jobs you actually want. We've built an in
 
 With your environment loaded, your CV injected, and your job constraints defined, you are ready to unleash the scraper.
 
-1. In the Streamlit Dashboard, go to the **`🚀 Scraper`** tab.
+1. In the dashboard, go to the **`🚀 Scraper`** page.
 2. Click **Start Scraping Run**.
 3. Wait as the engine queries Ashby, Greenhouse, and Lever boards for your target companies.
 4. Once completed, navigate to the **`📊 Dashboard`** tab. You'll see all your high-signal job matches ranked natively by your preset constraints.

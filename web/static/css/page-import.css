@@ -1,0 +1,57 @@
+/* Page-specific styles for the Import Resume wizard. Shared components live in components.css; colors in tokens.css. */
+
+.import-wizard { display: flex; flex-direction: column; gap: var(--sp-4); max-width: 1200px; width: 100%; }
+.wizard-step { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-4) var(--sp-5) var(--sp-5); }
+.wizard-step > h3 { margin-bottom: var(--sp-1); }
+
+/* read-only progress indicator in the header (same look as .seg, no interaction) */
+.wizard-steps button { cursor: default; pointer-events: none; }
+.wizard-steps button[aria-pressed="false"] { color: var(--fg-muted); }
+
+/* Step 1: instructions (markdown) + prompt block */
+.tab-body { display: flex; flex-direction: column; gap: var(--sp-3); }
+.md { display: flex; flex-direction: column; gap: var(--sp-2); }
+.md h2, .md h3, .md h4 { font-size: var(--fs-lg); font-weight: 600; }
+.md ol, .md ul { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.md li::marker { color: var(--fg-muted); }
+.prompt-block { display: flex; flex-direction: column; gap: var(--sp-2); }
+pre.prompt {
+  margin: 0; padding: var(--sp-3) var(--sp-4);
+  font: var(--fs-sm)/1.5 var(--font-mono); color: var(--fg);
+  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--r-md);
+  white-space: pre-wrap; overflow-wrap: anywhere; max-height: 480px; overflow: auto;
+}
+
+/* action rows — mirror the Streamlit column ratios ([2,1,1] and [3,1]) */
+.wizard-actions { display: grid; gap: var(--sp-3); align-items: center; }
+.wizard-actions.three { grid-template-columns: 2fr 1fr 1fr; }
+.wizard-actions.save-back { grid-template-columns: 3fr 1fr; }
+
+/* Step 2: paste zones */
+textarea.ta-cv, textarea.ta-filter { font-family: var(--font-mono); font-size: var(--fs-sm); line-height: 1.5; tab-size: 2; }
+textarea.ta-cv { min-height: 300px; }
+textarea.ta-filter { min-height: 200px; }
+.validation:empty, .save-alerts:empty { display: none; }
+.validation .alert.small { padding: var(--sp-2) var(--sp-3); font-size: var(--fs-sm); }
+.alert.pre { white-space: pre-wrap; font-family: var(--font-mono); overflow-wrap: anywhere; }
+.save-alerts { display: flex; flex-direction: column; gap: var(--sp-2); }
+
+/* CSS-only celebration banner (no libs) */
+.celebrate {
+  position: relative; overflow: hidden; min-height: 72px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: var(--sp-4) var(--sp-5); border-radius: var(--r-md);
+  background: var(--brand-soft); border: 1px solid var(--brand);
+}
+.celebrate-text { position: relative; z-index: 1; font-weight: 600; }
+.celebrate .confetti {
+  position: absolute; top: -1.5rem; font-size: 1.1rem; pointer-events: none;
+  animation: confetti-fall 1.6s ease-in infinite;
+}
+.celebrate .confetti svg.ico, .celebrate-text svg.ico { color: var(--brand-text); }
+@keyframes confetti-fall {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+  15%  { opacity: 1; }
+  100% { transform: translateY(110px) rotate(200deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .celebrate .confetti { animation: none; display: none; } }

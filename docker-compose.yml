@@ -2,13 +2,18 @@ services:
   job-automation-suite:
     build: .
     container_name: job_suite
+    # --reload watches the bind-mounted web/ so API edits apply without a rebuild
+    # (static CSS/JS/HTML are always read fresh from disk regardless).
+    command: python -m uvicorn web.server.main:app --host 0.0.0.0 --port 8501 --reload --reload-dir /app/web
     ports:
       - "8501:8501"
     env_file:
       - .env
     volumes:
       # --- Hot Reload: Source Code ---
-      # Dashboard & pages
+      # Web frontend + API (primary UI)
+      - ./web:/app/web
+      # Legacy Streamlit dashboard & pages
       - ./job-scraping-app/dashboard.py:/app/job-scraping-app/dashboard.py
       - ./job-scraping-app/pages:/app/job-scraping-app/pages
       # Core modules
@@ -30,9 +35,9 @@ services:
       # --- CV Generation Persistence ---
       - ./generated_cvs:/app/generated_cvs
       - ./rendercv:/app/rendercv
-    # [AI AGENT CONTEXT]: Native healthcheck hitting Streamlit's built-in endpoint.
+    # [AI AGENT CONTEXT]: Healthcheck hits the web API's /healthz (lists mounted routes).
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:8501/healthz"]
       interval: 10s
       timeout: 5s
       retries: 3

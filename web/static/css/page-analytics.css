@@ -1,0 +1,56 @@
+/* Analytics page. Shared components live in components.css; colors in tokens.css. */
+.an { display: flex; flex-direction: column; gap: var(--sp-4); padding-bottom: var(--sp-4); }
+.an hr { border: 0; border-top: 1px solid var(--border); margin: var(--sp-2) 0; width: 100%; }
+.an-title { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.an-title h2 { font-size: var(--fs-xl); white-space: nowrap; }
+
+/* KPI row (st.metric inside bordered containers) */
+.an-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-3); }
+.an-kpi.card { transition: transform var(--ease); min-width: 0; }
+.an-kpi.card:hover { transform: translateY(-2px); }
+.an-kpi .label { font-size: var(--fs-sm); color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.an-kpi .value { font-size: var(--fs-2xl); line-height: 1.25; font-variant-numeric: tabular-nums; }
+
+/* Section headers: subheader left, toggle/legend right */
+.an-section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 1.9rem; }
+.an-section-head h2 { font-size: var(--fs-xl); white-space: nowrap; }
+.an-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); }
+.an-two > div { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+
+/* Charts (inline SVG) */
+.an-chart { position: relative; width: 100%; }
+.an-chart svg { display: block; width: 100%; height: 100%; overflow: visible; font-family: var(--font-sans); }
+.an-chart text { fill: var(--fg-muted); font-size: 12px; }
+.an-chart .axis-title { fill: var(--fg-muted); font-size: 12px; }
+.an-chart .grid { stroke: var(--border); }
+.an-chart .axis { stroke: var(--border-strong); }
+.an-chart .an-node { stroke: var(--border-strong); stroke-width: 1; }
+.an-chart .an-node-label { fill: var(--fg); font-size: 13px; }
+.an-chart .an-node-count { fill: var(--fg-muted); font-size: 11px; }
+.an-chart .an-link { transition: fill-opacity var(--ease); }
+.an-chart .an-link:hover { fill-opacity: 0.7; }
+
+.an-rates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); font-size: var(--fs-sm); color: var(--fg-muted); }
+.an-rates b, .an-caption b { color: var(--fg); }
+.an-caption { font-size: var(--fs-sm); color: var(--fg-muted); }
+
+.an-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-3); font-size: var(--fs-sm); color: var(--fg-muted); }
+.an-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 0.3rem; vertical-align: -1px; }
+
+/* st.toggle look for the funnel switch */
+.check.an-switch { gap: 0.55rem; font-size: var(--fs-md); }
+.check.an-switch input {
+  appearance: none; width: 2rem; height: 1.15rem; margin: 0; position: relative; cursor: pointer;
+  border-radius: var(--r-pill); background: var(--bg-elevated-2); border: 1px solid var(--border-strong);
+  transition: background var(--ease), border-color var(--ease);
+}
+.check.an-switch input::after {
+  content: ""; position: absolute; top: 1px; left: 1px; width: calc(1.15rem - 4px); height: calc(1.15rem - 4px);
+  border-radius: 50%; background: var(--fg-muted); transition: transform var(--ease), background var(--ease);
+}
+.check.an-switch input:checked { background: var(--brand); border-color: var(--brand); }
+.check.an-switch input:checked::after { transform: translateX(0.85rem); background: var(--fg-on-brand); }
+.an-help {
+  display: inline-flex; align-items: center; justify-content: center; width: 0.95rem; height: 0.95rem;
+  border: 1px solid var(--fg-faint); border-radius: 50%; color: var(--fg-faint); font-size: var(--fs-xs); cursor: help;
+}

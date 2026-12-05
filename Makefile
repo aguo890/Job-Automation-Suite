@@ -33,12 +33,13 @@ endif
 # -----------------------------------------------------------------------------
 # Targets
 # -----------------------------------------------------------------------------
-.PHONY: install run scrape test clean help docker-up docker-build docker-down docker-test docker-logs push
+.PHONY: install run run-streamlit scrape test clean help docker-up docker-build docker-down docker-test docker-logs push
 
 help:
 	@echo "Local Commands:"
 	@echo "  make install       - Create venv and install all dependencies"
-	@echo "  make run           - Launch the Streamlit Dashboard (Local)"
+	@echo "  make run           - Launch the web frontend + API at http://localhost:8501"
+	@echo "  make run-streamlit - Launch the legacy Streamlit UI at http://localhost:8503"
 	@echo "  make scrape        - Run the Job Scraper (Local)"
 	@echo "  make test          - Run verification tests"
 	@echo "  make clean         - Remove temp files and venv"
@@ -65,8 +66,13 @@ install:
 	$(PIP) install -e ./job-scraping-app
 
 run:
-	@echo "Starting Dashboard..."
-	$(PYTHON) -m streamlit run job-scraping-app/dashboard.py
+	@echo "Starting Job Hunter (web frontend + API) at http://localhost:8501 ..."
+	$(PYTHON) -m uvicorn web.server.main:app --port 8501 --reload --reload-dir web
+
+# Legacy Streamlit UI (kept for reference; the web/ frontend is primary). Port 8503 so both can run.
+run-streamlit:
+	@echo "Starting legacy Streamlit dashboard at http://localhost:8503 ..."
+	$(PYTHON) -m streamlit run job-scraping-app/dashboard.py --server.port 8503
 
 scrape:
 	@echo "Starting Scraper..."

@@ -32,3 +32,12 @@ job-scraping-app/scratch/
 # --- Apply memory (moved to ~/Github/apply-private/apply — repo is public) ---
 docs/apply/*
 !docs/apply/README.md
+
+# --- Agent/session artifacts (local only; logs live in apply-private) ---
+.claude/
+.opencode/
+.playwright-mcp/
+.scratch_batch/
+/*.png
+dashboard_table.yml
+final_report.md

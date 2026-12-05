@@ -25,7 +25,10 @@ dependencies = [
     "openai>=1.0.0",
     "python-dotenv",
     "streamlit-code-editor",
-    "pytest"
+    "pytest",
+    # web/ — vanilla frontend + JSON API on :8502 (make web)
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
 ]
 
 [tool.setuptools.packages.find]

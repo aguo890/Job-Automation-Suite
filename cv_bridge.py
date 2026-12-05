@@ -34,6 +34,48 @@ except ImportError:
     ProgressPanel = None
     print("WARNING: rendercv not found. Ensure it is installed.")
 
+_UNSAFE_FILE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+_NON_FILE = re.compile(r"[^\w\s.&,'()+\-]", re.UNICODE)
+_SPACES = re.compile(r'\s+')
+
+
+def _file_part(text: str, limit: int = 72) -> str:
+    cleaned = _UNSAFE_FILE.sub('', text or '')
+    cleaned = cleaned.replace('—', '-').replace('–', '-')
+    cleaned = _NON_FILE.sub('', cleaned)
+    return _SPACES.sub(' ', cleaned).strip(' .-')[:limit]
+
+
+def person_name_from_yaml(yaml_text: str) -> str:
+    match = re.search(r'(?m)^cv:\s*$', yaml_text or '')
+    body = yaml_text[match.start():] if match else (yaml_text or '')
+    name = re.search(r'(?m)^\s+name\s*:\s*["\']?([^\n"\']+)', body)
+    return name.group(1).strip() if name else 'Resume'
+
+
+def resume_download_name(
+    *,
+    person: str,
+    company: str = '',
+    title: str = '',
+    mode: str = 'job',
+) -> str:
+    """Human-readable PDF download name, e.g. 'Aaron Guo - Fluidstack - Software Engineer.pdf'."""
+    who = _file_part(person) or 'Resume'
+    if mode == 'master':
+        return f'{who} Master CV.pdf'
+    if mode == 'playground':
+        return f'{who} Playground.pdf'
+    bits = [who]
+    company_part = _file_part(company)
+    title_part = _file_part(title)
+    if company_part:
+        bits.append(company_part)
+    if title_part:
+        bits.append(title_part)
+    return ' - '.join(bits) + '.pdf'
+
+
 class CVOrchestrator:
     def __init__(self, base_cv_filename="Master_CV.yaml"):
         self.root_dir = pathlib.Path(__file__).resolve().parent
